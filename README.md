@@ -1,7 +1,14 @@
-# Samba Beatmaster
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Samba Beatmaster — Music Intelligence, 3D Rhythm Engine & 1v1 Online Battle" width="100%" />
+</p>
 
-[![CI](https://github.com/Sujal-Sharma-Codes/samba-beatmaster/actions/workflows/ci.yml/badge.svg)](https://github.com/Sujal-Sharma-Codes/samba-beatmaster/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/Sujal-Sharma-Codes/samba-beatmaster/actions/workflows/ci.yml"><img src="https://github.com/Sujal-Sharma-Codes/samba-beatmaster/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F97316?style=flat-square&labelColor=252A35" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-FBBF24?style=flat-square&labelColor=252A35" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/React%2018-TypeScript%20%2B%20Three.js-252A35?style=flat-square&labelColor=111318" alt="React TypeScript Three.js" />
+  <img src="https://img.shields.io/badge/Realtime-Socket.IO%201v1-252A35?style=flat-square&labelColor=111318" alt="Socket.IO 1v1" />
+</p>
 
 **Music intelligence, beat-synced 4-lane rhythm game, 3D WebGL worlds, and 1v1 LAN Online Battle.**
 
@@ -63,16 +70,37 @@ This project aims to be transparent about what is real signal processing/enginee
 
 ## Architecture
 
-```text
-Browser (React 18 + TypeScript + Three.js + Web Audio)
-  ├── HTTP / JSON (:8000) ──► FastAPI (backend/api/app.py)
-  │                             ├── analysis.pipeline.analyze_song() (librosa, scikit-learn, numba)
-  │                             ├── local SHA-256 library (backend/data/library/)
-  │                             └── leaderboard router (backend/leaderboard/)
-  └── Socket.IO  (:8001)  ──► Battle Server (backend/multiplayer/asgi.py)
-                                ├── Hub & Match state machine (hub.py, match.py)
-                                └── Bit-exact chart parity port (chart.py -> planchart-2)
+```mermaid
+flowchart TB
+    User["Browser Client (React 18, TypeScript, Three.js, Web Audio)"]
+    User -->|"REST & Static Media (:8000)"| API["FastAPI REST API (backend/api/app.py)"]
+    User -->|"Realtime Room Sync (:8001)"| MP["Socket.IO Battle Server (backend/multiplayer/asgi.py)"]
+
+    API --> DSP["Librosa + scikit-learn + Numba Analysis Pipeline"]
+    DSP --> Lib["SHA-256 Local Track Library & Features"]
+    API --> LB["Leaderboard Router & Store (SQLite / PostgreSQL)"]
+
+    MP --> Hub["Hub & Room Match State Machine (hub.py, match.py)"]
+    MP --> ChartPy["Python planchart-2 Generator (chart.py)"]
 ```
+
+### Why These Architectural Choices Exist
+
+- **Dedicated Socket.IO Battle port (`:8001`) separate from REST API (`:8000`):** Librosa/Numba audio analysis and waveform/spectrogram extraction are CPU-heavy operations; isolating WebSocket room state and clock pings prevents audio decoding spikes from stalling live 1v1 timing updates.
+- **Bit-exact TypeScript/Python `planchart-2` parity:** Single-player charts can be generated client-side or validated against [`chart.py`](backend/multiplayer/chart.py) so host and challenger always receive identical lane assignments and SHA checksums for the same seed and section bounds (`npm run check:chart` enforces parity across regression fixtures).
+- **Optional pure-Python Windows SciPy fallback (`scipy_compat.py`):** Allows offline audio analysis to continue even when strict Windows Application Control blocks unsigned native C/Fortran `.pyd` extensions.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies Used | Role |
+|---|---|---|
+| **Frontend UI & State** | React 18, TypeScript, Vite, CSS themes (`Cosmic Violet` / `Ember Flow`) | Multi-page SPA (`Home`, `Analyse`, `Play`, `Results`, `Library`, `Battle`, `Leaderboard`, `Settings`) |
+| **3D Rendering & Audio** | Three.js WebGL worlds (`Cosmos`, `Aurora`, `Ember`), 2D canvas fallback, Web Audio API | Beat-synced 4-lane highway, custom effects, timing calibration & COSMIC GROOVE synth FX |
+| **DSP & Clustering** | Python 3.10+, Librosa, NumPy, SciPy, scikit-learn (K-Means `k = 3`), Numba | Beat grid, onset envelope, 4-band energy mix, centroid/flux, highlight selection |
+| **Backend & Multiplayer** | FastAPI, Uvicorn, `python-socketio`, SQLite (`sqlite3`) / optional PostgreSQL | Library CRUD, leaderboard queries, 5-char battle rooms, clock ping offset, reconnect grace |
+| **Packaging & QA** | `pytest`, Node/esbuild deterministic checks, GitHub Actions CI, Electron (`desktop/`) | 333 backend tests, 19 frontend checks (`check:*`), portable Windows desktop wrapper |
 
 ---
 
@@ -205,6 +233,14 @@ See [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) for the exact per-suite break
 - [`docs/LEGACY_PATH_A.md`](docs/LEGACY_PATH_A.md) — Python-only Pygame desktop app & Streamlit dashboard guide
 - [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) — Detailed test results and unverified test targets
 - [`CHANGELOG.md`](CHANGELOG.md) — Version history
+
+## Roadmap
+
+- Exercise the `SAMBA_DATABASE_URL` PostgreSQL leaderboard configuration against an integration PostgreSQL instance in CI.
+- Add headless browser Playwright E2E coverage into GitHub Actions alongside existing unit and `check:chart` parity verification.
+- Evaluate optional TURN/relay or authenticated token modes before deploying Online Battle beyond trusted local Wi-Fi / LAN sessions.
+
+---
 
 ## License
 
