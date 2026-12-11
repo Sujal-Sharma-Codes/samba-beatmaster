@@ -1,5 +1,8 @@
 # Samba Beatmaster
 
+[![CI](https://github.com/Sujal-Sharma-Codes/samba-beatmaster/actions/workflows/ci.yml/badge.svg)](https://github.com/Sujal-Sharma-Codes/samba-beatmaster/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Music intelligence, beat-synced 4-lane rhythm game, 3D WebGL worlds, and 1v1 LAN Online Battle.**
 
 Upload an audio track, inspect its detected tempo, beat grid, spectrogram, onset curve, and intensity contour, then play an adaptive 4-lane rhythm chart in Three.js worlds or challenge a friend over local Wi-Fi.
@@ -202,3 +205,7 @@ See [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) for the exact per-suite break
 - [`docs/LEGACY_PATH_A.md`](docs/LEGACY_PATH_A.md) — Python-only Pygame desktop app & Streamlit dashboard guide
 - [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) — Detailed test results and unverified test targets
 - [`CHANGELOG.md`](CHANGELOG.md) — Version history
+
+## License
+
+Released under the [MIT License](LICENSE).
