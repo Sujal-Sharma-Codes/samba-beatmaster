@@ -1,0 +1,20 @@
+{
+  "name": "samba-beatmaster-desktop",
+  "productName": "Samba Beatmaster",
+  "version": "7.1.0",
+  "description": "Samba Beatmaster desktop app: the game window around the bundled offline server.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:win": "node build.js",
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "@electron/asar": "^3.2.13",
+    "@electron/packager": "^18.3.6",
+    "electron": "33.4.11",
+    "extract-zip": "^2.0.1",
+    "resedit": "^2.0.0"
+  }
+}

@@ -1,0 +1,28 @@
+# Python / Backend
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/data/processed/
+backend/data/numba_cache/
+backend/data/leaderboard.sqlite3*
+backend/data/library/*
+!backend/data/library/demo/
+backend/data/sessions/session_*.csv
+
+# Frontend / Node
+node_modules/
+frontend/dist/
+frontend/.tmp/
+*.tsbuildinfo
+
+# Desktop build & runtime
+desktop/node_modules/
+desktop/out/
+desktop/build-cache/
+desktop/.data/
+
+# Diagnostics / OS
+diagnose_report.txt
+.DS_Store
+Thumbs.db

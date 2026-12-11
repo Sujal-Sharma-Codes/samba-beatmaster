@@ -1,0 +1,8 @@
+# For Google Colab / any machine that only needs the ANALYSIS (no game, no dashboard)
+numpy
+pandas
+scipy
+librosa
+soundfile
+matplotlib
+scikit-learn

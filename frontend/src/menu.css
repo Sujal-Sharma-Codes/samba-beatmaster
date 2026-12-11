@@ -1,0 +1,249 @@
+/* =====================================================================================================================
+   Samba Beatmaster: immersive menu layer (3D backdrop, floating rail, glass surfaces, Home screen).
+   Loaded after styles.css and ember.css. Everything here is presentation only.
+   Design tokens (the shared "UI design system"):
+     --env-*   the colours of the selected gameplay environment (set on <html data-env>)
+     --glass-* the one translucent surface used by every panel
+     --ease / --t-*  the one motion language: a single easing curve and three durations
+   ===================================================================================================================== */
+/* Registered custom properties: the look (accent, glass, sky colours) is animated by the browser when the appearance or environment changes. Where @property is not supported the values simply change at once. */
+@property --env-a{syntax:'<color>';inherits:true;initial-value:#35e8ff}
+@property --env-b{syntax:'<color>';inherits:true;initial-value:#ff4fc8}
+@property --env-c{syntax:'<color>';inherits:true;initial-value:#ffd166}
+@property --env-top{syntax:'<color>';inherits:true;initial-value:#070216}
+@property --env-mid{syntax:'<color>';inherits:true;initial-value:#2a0a5e}
+@property --env-hor{syntax:'<color>';inherits:true;initial-value:#ff4fa8}
+@property --env-rgb{syntax:'<number>#';inherits:true;initial-value:255,79,200}
+@property --glass-bg{syntax:'<color>';inherits:true;initial-value:rgba(12,8,34,.52)}
+@property --glass-bg-strong{syntax:'<color>';inherits:true;initial-value:rgba(10,7,28,.74)}
+@property --glass-line{syntax:'<color>';inherits:true;initial-value:rgba(255,255,255,.12)}
+@property --glass-hi{syntax:'<color>';inherits:true;initial-value:rgba(255,255,255,.07)}
+:root{
+  --ease:cubic-bezier(.22,.8,.24,1); --t-fast:.16s; --t-mid:.32s; --t-slow:.6s;
+  --env-a:#35e8ff; --env-b:#ff4fc8; --env-c:#ffd166; --env-top:#070216; --env-mid:#2a0a5e; --env-hor:#ff4fa8; --env-rgb:255,79,200;
+  --glass-bg:rgba(12,8,34,.52); --glass-bg-strong:rgba(10,7,28,.74); --glass-line:rgba(255,255,255,.12); --glass-hi:rgba(255,255,255,.07);
+  --menu-bass:0; --menu-level:0;
+}
+:root[data-env="aurora"]{--env-a:#5dffd0; --env-b:#8ad7ff; --env-c:#b08cff; --env-top:#04091c; --env-mid:#0a2a52; --env-hor:#1a6a86; --env-rgb:93,255,208;
+  --glass-bg:rgba(6,18,40,.5); --glass-bg-strong:rgba(5,14,32,.76); --glass-line:rgba(170,230,255,.16)}
+:root[data-env="cosmic"]{--env-a:#35e8ff; --env-b:#ff4fc8; --env-c:#a66cff; --env-top:#06041a; --env-mid:#2a0c5c; --env-hor:#7a2aa8; --env-rgb:166,108,255;
+  --glass-bg:rgba(14,8,40,.52); --glass-bg-strong:rgba(10,6,30,.76); --glass-line:rgba(200,170,255,.16)}
+:root[data-env="ember"]{--env-a:#ff7a18; --env-b:#ffc65c; --env-c:#ff3a1a; --env-top:#0a0302; --env-mid:#3a0d05; --env-hor:#ff5a00; --env-rgb:255,122,24;
+  --glass-bg:rgba(20,8,4,.54); --glass-bg-strong:rgba(14,6,3,.78); --glass-line:rgba(255,170,100,.17)}
+
+html{transition:--env-a .7s var(--ease),--env-b .7s var(--ease),--env-c .7s var(--ease),--env-top .7s var(--ease),--env-mid .7s var(--ease),--env-hor .7s var(--ease),--env-rgb .7s var(--ease),
+  --glass-bg .7s var(--ease),--glass-bg-strong .7s var(--ease),--glass-line .7s var(--ease),--glass-hi .7s var(--ease)}
+
+/* ---------- backdrop ---------- */
+.menu-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--env-top)}
+.menu-bg-css{position:absolute;inset:0;
+  background:radial-gradient(120% 70% at 50% 108%,var(--env-hor),transparent 62%),radial-gradient(80% 60% at 78% 18%,rgba(var(--env-rgb),.22),transparent 70%),linear-gradient(180deg,var(--env-top),var(--env-mid) 78%,var(--env-top))}
+.menu-bg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;animation:bg-in 1.1s var(--ease) both}
+.menu-bg-dim{position:absolute;inset:0;background:rgba(3,2,12,calc(var(--menu-dim,0) + .08));transition:background var(--t-slow) var(--ease)}
+.menu-bg-vignette{position:absolute;inset:0;background:radial-gradient(130% 100% at 50% 40%,transparent 52%,rgba(0,0,0,.55))}
+.menu-bg[data-fx=off] .menu-bg-css{animation:css-breathe 9s ease-in-out infinite alternate}
+.menu-bg[data-page=play]{display:none}
+@keyframes bg-in{from{opacity:0}to{opacity:1}}
+@keyframes css-breathe{from{filter:brightness(.92)}to{filter:brightness(1.08)}}
+
+/* ---------- application frame: floating rail + content ---------- */
+.app{display:block;position:relative;min-height:100%}
+.main{position:relative;z-index:2;padding:26px 30px 44px 118px;max-width:1500px;margin:0 auto}
+:root .sidebar.rail{position:fixed;z-index:20;left:14px;top:14px;bottom:14px;height:auto;width:78px;padding:14px 8px;gap:14px;align-items:center;border:1px solid var(--glass-line);border-radius:26px;
+  background:linear-gradient(180deg,var(--glass-bg),var(--glass-bg-strong));backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 var(--glass-hi);transition:width var(--t-mid) var(--ease)}
+.rail .brand{justify-content:center}
+:root .rail .brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--env-a),var(--env-b));color:#0a0618;box-shadow:0 0 calc(14px + var(--menu-bass)*22px) rgba(var(--env-rgb),.55)}
+.rail nav{position:relative;display:flex;flex-direction:column;gap:4px;width:100%;margin-top:6px}
+.rail .rail-pill{position:absolute;left:0;right:0;top:0;height:58px;border-radius:16px;pointer-events:none;transform:translateY(calc(var(--idx,0) * 62px));transition:transform var(--t-mid) var(--ease);
+  background:linear-gradient(180deg,rgba(var(--env-rgb),.26),rgba(var(--env-rgb),.08));border:1px solid rgba(var(--env-rgb),.4);box-shadow:0 0 22px rgba(var(--env-rgb),.28),inset 0 0 16px rgba(var(--env-rgb),.14)}
+.rail .rail-pill::before{content:"";position:absolute;left:-9px;top:16px;bottom:16px;width:3px;border-radius:3px;background:var(--env-a);box-shadow:0 0 10px var(--env-a)}
+:root .rail .nav-item{position:relative;height:58px;flex-direction:column;justify-content:center;gap:4px;padding:0;border:0;border-radius:16px;background:none;color:#c9ceff;
+  transition:transform var(--t-fast) var(--ease),color var(--t-fast) ease;box-shadow:none;font-size:.62rem;letter-spacing:.02em;font-weight:700}
+:root .rail .nav-item:hover:not(:disabled){background:rgba(255,255,255,.06);transform:translateY(-1px) scale(1.04);color:#fff}
+:root .rail .nav-item.active{background:none;color:#fff;box-shadow:none;border:0}
+.rail .nav-item.active svg{filter:drop-shadow(0 0 6px var(--env-a))}
+.rail .nav-item span{display:block;line-height:1}
+.rail .side-foot{margin-top:auto;align-items:center;gap:10px;width:100%}
+.rail .audio-ctl{flex-direction:column;gap:6px}
+.rail .enable-music{font-size:.58rem;padding:6px 4px;border-radius:10px;border:1px solid rgba(var(--env-rgb),.6);background:rgba(var(--env-rgb),.18);color:#fff;display:grid;justify-items:center;gap:2px;width:60px;text-align:center;line-height:1.1}
+.rail .engine-state{margin:0;justify-content:center}
+
+/* ---------- page entrance ---------- */
+.page-enter{animation:page-in var(--t-slow) var(--ease) both}
+@keyframes page-in{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
+
+/* ---------- glass surface (shared by Home panels and, from phase 5, every card) ---------- */
+.glass,.card,.plot-card{background:linear-gradient(180deg,var(--glass-bg),var(--glass-bg-strong));border:1px solid var(--glass-line);border-radius:20px;backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25);
+  box-shadow:0 14px 40px rgba(0,0,0,.32),inset 0 1px 0 var(--glass-hi)}
+.eyebrow{font-family:var(--display);font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--env-a);font-weight:600}
+.link{background:none;border:0;color:var(--env-a);font-size:.8rem;padding:0}
+.link:hover{text-decoration:underline}
+
+/* ---------- HOME ---------- */
+.home2{display:grid;gap:26px}
+.home-hero{display:grid;justify-items:center;gap:14px;padding:clamp(18px,5vh,56px) 0 4px;text-align:center}
+.logo{display:grid;justify-items:center;gap:10px}
+.logo-mark{position:relative;width:78px;height:78px;border-radius:24px;display:grid;place-items:center;color:#0a0618;
+  background:linear-gradient(135deg,var(--env-a),var(--env-b));box-shadow:0 0 calc(24px + var(--menu-bass)*50px) rgba(var(--env-rgb),.6),inset 0 1px 0 rgba(255,255,255,.5);animation:float 6s ease-in-out infinite}
+.logo-mark .r{position:absolute;inset:-6px;border-radius:30px;border:1px solid rgba(var(--env-rgb),.55);animation:ring 3.6s var(--ease) infinite;opacity:0}
+.logo-mark .r2{animation-delay:1.2s} .logo-mark .r3{animation-delay:2.4s}
+.logo-word{display:grid;justify-items:center;margin:0;font-family:var(--display);font-style:italic;font-weight:800;line-height:.94;letter-spacing:.01em;
+  filter:drop-shadow(0 0 calc(10px + var(--menu-bass)*26px) rgba(var(--env-rgb),.6))}
+.logo-word span{display:block;background:linear-gradient(100deg,var(--env-a) 0%,#fff 25%,var(--env-b) 50%,var(--env-c) 75%,var(--env-a) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+.logo-word .lw1{font-size:clamp(2.6rem,7vw,5.6rem)}
+.logo-word .lw2{font-size:clamp(1.5rem,4.2vw,3.5rem);letter-spacing:.14em;animation-delay:-2s}
+.logo-tag{text-shadow:0 1px 10px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.6);margin:2px 0 0;text-transform:uppercase;letter-spacing:.34em;font-size:.72rem;color:#d7dcff;opacity:.85}
+.env-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;border:1px solid var(--glass-line);background:var(--glass-bg);backdrop-filter:blur(10px);font-size:.74rem;letter-spacing:.08em;color:#e8ebff}
+.env-pill i{width:8px;height:8px;border-radius:50%;background:var(--env-a);box-shadow:0 0 10px var(--env-a)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes ring{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+@keyframes sheen{from{background-position:0 0}to{background-position:-220% 0}}
+
+/* workflow: four connected stages */
+.flow{list-style:none;margin:0 auto;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:min(940px,100%);position:relative;border-radius:22px;
+  background:var(--glass-bg);border:1px solid var(--glass-line);backdrop-filter:blur(12px);box-shadow:0 14px 40px rgba(0,0,0,.3),inset 0 1px 0 var(--glass-hi)}
+.flow li{position:relative;animation:page-in var(--t-slow) var(--ease) both;animation-delay:calc(var(--i)*70ms + 120ms)}
+.flow li:not(:last-child)::after{content:"";position:absolute;top:36px;left:calc(50% + 34px);right:calc(-50% + 34px);height:2px;background:rgba(255,255,255,.14);border-radius:2px;z-index:0}
+.flow li.done:not(:last-child)::after{background:linear-gradient(90deg,var(--env-a),rgba(var(--env-rgb),.35));box-shadow:0 0 8px rgba(var(--env-rgb),.5)}
+.flow button{width:100%;display:grid;justify-items:center;gap:10px;padding:12px 8px 14px;background:none;border:0;border-radius:16px;color:#fff;position:relative;z-index:1;transition:transform var(--t-mid) var(--ease),background var(--t-fast) ease}
+.flow button:hover{background:rgba(255,255,255,.06);transform:translateY(-3px)}
+.flow-node{position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(10,6,30,.85);border:1px solid var(--glass-line);color:#c9ceff;transition:all var(--t-mid) var(--ease)}
+.flow button:hover .flow-node{border-color:rgba(var(--env-rgb),.7);color:#fff;box-shadow:0 0 22px rgba(var(--env-rgb),.4)}
+.flow li.done .flow-node{border-color:var(--env-a);color:var(--env-a);box-shadow:0 0 16px rgba(var(--env-rgb),.35),inset 0 0 12px rgba(var(--env-rgb),.2)}
+.flow-node em{position:absolute;right:-3px;top:-3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--env-a);color:#04101a}
+.flow-text{display:grid;gap:2px;text-align:center;min-width:0;width:100%}
+.flow-text b{font-size:.95rem;font-weight:800;display:flex;justify-content:center;gap:7px;align-items:baseline}
+.flow-n{font-family:var(--mono);font-size:.62rem;color:var(--env-a);opacity:.9}
+.flow-text small{color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+.home-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start}
+.station,.recent2{padding:18px 20px}
+.station>header,.recent2>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.formats{display:flex;gap:5px;flex-wrap:wrap}
+.formats i{font-style:normal;font-family:var(--mono);font-size:.64rem;padding:2px 7px;border-radius:6px;border:1px solid var(--glass-line);color:#c9ceff}
+.station{position:relative;border:1px dashed rgba(var(--env-rgb),.5);transition:border-color var(--t-fast) ease,box-shadow var(--t-mid) ease,transform var(--t-mid) var(--ease)}
+.station.over{border-color:var(--env-a);box-shadow:0 0 0 1px var(--env-a),0 0 48px rgba(var(--env-rgb),.45);transform:scale(1.012)}
+.station.bad{border-color:rgba(255,120,140,.7)}
+.station-body{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.station-icon{position:relative;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;color:var(--env-a);background:radial-gradient(closest-side,rgba(var(--env-rgb),.22),transparent);border:1px solid rgba(var(--env-rgb),.4)}
+.station-icon i{position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(var(--env-rgb),.3);animation:ring 3.2s var(--ease) infinite}
+.station.working .station-icon svg{animation:float 1.6s ease-in-out infinite}
+.station-copy{display:grid;gap:10px;min-width:0}
+.station-copy h2{font-size:1.15rem;font-weight:800}
+.nowrap{display:inline-block;max-width:100%;vertical-align:bottom;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bad-t{display:flex;align-items:center;gap:8px;color:#ff9aae}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:38%;border-radius:6px;background:linear-gradient(90deg,transparent,var(--env-a),var(--env-b));animation:bar 1.4s var(--ease) infinite}
+@keyframes bar{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+.file-chip,.ok-chip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem;padding:7px 12px;border-radius:12px;border:1px solid var(--glass-line);background:rgba(255,255,255,.05);min-width:0}
+.file-chip b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.file-chip span{color:var(--muted);font-family:var(--mono);font-size:.74rem}
+.ok-chip{border-color:rgba(124,255,155,.4);color:#c9ffd8}
+.station footer{margin-top:14px;font-size:.74rem;color:var(--muted);line-height:1.45}
+.station-warn{margin-top:8px}
+.recent2 ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.recent2 li{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;transition:background var(--t-fast) ease,transform var(--t-mid) var(--ease)}
+.recent2 li:hover{background:rgba(255,255,255,.07);transform:translateX(3px)}
+.recent2 .recent-main{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;min-width:0;color:inherit}
+.recent2 .recent-main span{display:grid;min-width:0;gap:1px} .recent2 .recent-main b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent2 .recent-main small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent2 .st{display:flex;align-items:center;gap:6px} .recent2 .st i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.recent2 .icon-btn{border-color:rgba(var(--env-rgb),.6);color:var(--env-a)}
+
+/* ---------- hover / focus language ---------- */
+:root .btn.primary{background:linear-gradient(135deg,var(--env-a),var(--env-b));color:#0a0618;border-color:transparent;box-shadow:0 0 22px rgba(var(--env-rgb),.4);transition:transform var(--t-fast) var(--ease),box-shadow var(--t-mid) ease}
+:root .btn.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 0 34px rgba(var(--env-rgb),.6)}
+:root :focus-visible{outline-color:var(--env-a)}
+
+/* ---------- narrow screens: the rail becomes a bottom bar ---------- */
+@media (max-width:900px){
+  .home-cols{grid-template-columns:1fr}
+  .main{padding:16px 14px 100px}
+  :root .sidebar.rail{top:auto;left:10px;right:10px;bottom:10px;width:auto;height:66px;flex-direction:row;padding:6px 10px;border-radius:22px}
+  .rail .brand,.rail .side-foot{display:none}
+  .rail nav{flex-direction:row;margin:0;gap:0;justify-content:space-around}
+  .rail .rail-pill{display:none}
+  :root .rail .nav-item{flex:1;height:52px}
+  :root .rail .nav-item.active{background:rgba(var(--env-rgb),.2)}
+  .flow{grid-template-columns:repeat(2,1fr);row-gap:6px}
+  .flow li::after{display:none}
+  .station-body{grid-template-columns:1fr;justify-items:center;text-align:center}
+}
+
+/* ---------- reduced motion: no looping animation, instant transitions ---------- */
+@media (prefers-reduced-motion:reduce){
+  .logo-mark,.logo-mark .r,.logo-word span,.station-icon i,.bar i,.menu-bg-css,.menu-bg-canvas,.station.working .station-icon svg,.page-enter,.flow li{animation:none!important}
+  .rail .rail-pill,.flow button,.recent2 li,.station{transition:none!important}
+}
+
+/* busy overlay: glass over the live scene instead of an opaque sheet */
+:root .overlay{background:rgba(4,3,16,.66);backdrop-filter:blur(12px)}
+
+/* =====================================================================================================================
+   PHASE 5-6: the same system on Analyse, Library, Settings and Results (presentation only; every control is unchanged)
+   ===================================================================================================================== */
+:root .seg{background:rgba(255,255,255,.04);border-color:var(--glass-line)}
+:root .seg button.on{background:linear-gradient(135deg,rgba(var(--env-rgb),.62),rgba(var(--env-rgb),.28));color:#fff;box-shadow:inset 0 0 14px rgba(var(--env-rgb),.25)}
+:root .seg button{transition:background var(--t-fast) ease}
+:root .seg button:hover:not(.on){background:rgba(255,255,255,.06)}
+.page-head h1{text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.page-head .muted,.page-head p{text-shadow:0 1px 10px rgba(0,0,0,.7)}
+
+/* Results: the sticky action bar floats as glass instead of an opaque band */
+:root .results-actions{background:none;pointer-events:none} .results-actions .btn{pointer-events:auto;backdrop-filter:blur(12px);background:var(--glass-bg-strong)}
+:root .results-actions .btn.primary{background:linear-gradient(135deg,var(--env-a),var(--env-b))}
+
+/* Settings: two columns on wide screens (the page was a narrow single column), single column below */
+.settings{max-width:none}
+@media (min-width:1280px){
+  .settings{column-count:2;column-gap:20px;max-width:1320px}
+  .settings>.page-head{column-span:all}
+  .settings>.card{break-inside:avoid;margin:0 0 16px}
+  .settings>.card+.card{margin-top:0}
+}
+@media (max-width:1279px){.settings{max-width:820px}}
+
+/* staggered panel entrance on every screen: cards rise in one after another */
+.page-enter .card,.page-enter .plot-card,.page-enter .metric,.page-enter .lib-card{animation:page-in var(--t-slow) var(--ease) both}
+.page-enter :is(.card,.plot-card,.metric,.lib-card):nth-child(2){animation-delay:50ms}
+.page-enter :is(.card,.plot-card,.metric,.lib-card):nth-child(3){animation-delay:100ms}
+.page-enter :is(.card,.plot-card,.metric,.lib-card):nth-child(4){animation-delay:150ms}
+.page-enter :is(.card,.plot-card,.metric,.lib-card):nth-child(n+5){animation-delay:200ms}
+@media (prefers-reduced-motion:reduce){.page-enter .card,.page-enter .plot-card,.page-enter .metric,.page-enter .lib-card{animation:none!important}}
+
+/* scrollbars follow the environment */
+html{scrollbar-color:rgba(var(--env-rgb),.45) transparent;scrollbar-width:thin}
+:root .plot-card h3,:root .plot-card .eyebrow{color:var(--env-a)}
+
+/* =====================================================================================================================
+   V7: DEPTH. One layered-glass language for every screen and BOTH appearances (Cosmic Violet and Ember Flow share these rules; ember.css only
+   changes colour). Layers, back to front: the live 3D scene, a dim veil, glass panels (blur + tint), a soft contact shadow, a coloured bounce
+   light taken from the accent, a bright top edge. Content gets a little perspective on entrance and a lift on hover.
+   ===================================================================================================================== */
+:root{--depth-shadow:0 1px 0 var(--glass-hi) inset,0 -1px 0 rgba(0,0,0,.25) inset,0 2px 4px rgba(0,0,0,.28),0 14px 32px -10px rgba(0,0,0,.55),0 34px 70px -34px rgba(var(--env-rgb),.28)}
+:root :is(.glass,.card,.plot-card,.stat,.mini,.metric,.lib-card,.recent,.pcard,.score-box,.grade-list,.subnav,.flow),
+:root[data-appearance] :is(.card,.plot-card,.stat,.mini,.metric,.lib-card,.recent,.pcard,.score-box,.grade-list,.subnav){
+  background:linear-gradient(180deg,rgba(var(--env-rgb),.06),transparent 38%),linear-gradient(180deg,var(--glass-bg),var(--glass-bg-strong));
+  border:1px solid var(--glass-line);box-shadow:var(--depth-shadow);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+.main{perspective:1600px;perspective-origin:50% 0}
+.page-enter{transform-origin:50% 0;animation-name:page-in-3d}
+@keyframes page-in-3d{from{opacity:0;transform:translateY(16px) rotateX(2.2deg) scale(.992)}to{opacity:1;transform:none}}
+@media (hover:hover){
+  :root :is(.card,.plot-card,.metric,.lib-card){transition:transform var(--t-mid) var(--ease),box-shadow var(--t-mid) var(--ease),border-color var(--t-mid) ease}
+  :root :is(.metric,.lib-card):hover{transform:translateY(-3px);border-color:rgba(var(--env-rgb),.45);box-shadow:var(--depth-shadow),0 0 26px -6px rgba(var(--env-rgb),.4)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{transition:none}.main{perspective:none}.page-enter{animation:none!important}
+  :root :is(.metric,.lib-card):hover{transform:none}
+}
+
+/* 3D menu status (shown only when the scene is paused or restoring: never for "Menu effects: Off") */
+.menu-chip{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--glass-bg-strong);border:1px solid var(--glass-line);
+  backdrop-filter:blur(12px);font:12px var(--mono);color:#d7dcff;box-shadow:var(--depth-shadow)}
+.menu-chip.warn{border-color:rgba(255,179,71,.6);color:#ffd9a0}
+.menu-chip b{color:#fff}
+.menu-chip button{font:inherit;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:3px 10px;cursor:pointer}
+.menu-chip button:hover{background:rgba(255,255,255,.2)}
+.menu-status{margin:6px 0 0}.menu-status[data-state=failed]{color:#ffd9a0}
+@media (max-width:900px){.menu-chip{bottom:84px;right:10px;left:10px;justify-content:space-between}}

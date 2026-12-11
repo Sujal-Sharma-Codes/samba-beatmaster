@@ -1,0 +1,217 @@
+/* ======================================================================================================================
+   EMBER FLOW: the second appearance of the whole interface (molten energy moving through darkness).
+
+   Everything under :root[data-appearance="ember"] is switched on only when the player chooses Ember Flow in Settings; the original
+   Cosmic Violet look (styles.css) is not touched. Obsidian and charcoal surfaces, molten orange / amber / warm gold light,
+   warm-white text. Orange is used for light and selection, not as a flat fill: panels stay dark.
+
+   Motion: slow (7 to 12 s), ease-in-out, restrained. The moving light lives only on a few key surfaces (the active navigation item,
+   primary buttons, the home hero and a handful of featured cards); information panels stay still. The page glow moves with `transform`
+   only (compositor), so no frame is repainted for it. Nothing flashes. prefers-reduced-motion switches every animation off.
+   ====================================================================================================================== */
+
+/* ---- shared (both appearances): the appearance picker in Settings ---- */
+.appearance-picker{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.appearance-card{display:grid;gap:6px;justify-items:start;text-align:left;width:min(236px,100%);padding:8px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;transition:border-color .25s ease,box-shadow .25s ease,background-color .25s ease}
+.appearance-card:hover{background:#ffffff12}
+.appearance-card.on{border-color:var(--accent,var(--cyan));box-shadow:0 0 0 1px var(--accent,var(--cyan)),0 0 18px -4px var(--accent,var(--cyan));background:#ffffff12}
+.appearance-card small{font-size:.74rem;line-height:1.3}
+.appearance-mini{width:100%;height:auto;aspect-ratio:160/92;border-radius:8px;display:block}
+.pair-hint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.pair-hint .btn{padding:4px 12px}
+
+/* ---- tokens ---- */
+:root[data-appearance="ember"]{
+  --bg:#080808; --bg2:#100D0B; --panel:rgba(23,17,13,.82); --panel-solid:#1C140E; --line:rgba(255,110,20,.24);
+  --cyan:#FFC65C; --mag:#FF5A00; --vio:#FF7A18; --gold:#FFC65C; --green:#7cff9b; --red:#ff5577;
+  --text:#FFF0D9; --muted:#B9A697; --glow:0 0 18px rgba(255,90,0,.32);
+  --ember:#FF5A00; --ember-2:#FF7A18; --amber:#FF9F28; --gold-warm:#FFC65C; --ash:#7fd3e0;
+  --btn-grad:linear-gradient(100deg,#E24A00 0%,#FF7A18 50%,#FFB02E 100%);
+  --btn-ink:#190800;
+  --edge-grad:linear-gradient(100deg,rgba(255,110,20,.22) 0%,rgba(255,110,20,.22) 30%,rgba(255,176,60,.95) 50%,rgba(255,110,20,.22) 70%,rgba(255,110,20,.22) 100%);
+  --ring-a:#FF5A00; --ring-b:#FFC65C;
+  /* artwork on the home page */
+  --art-hood-a:#1d130d; --art-hood-b:#080504; --art-rim-a:#ff9f28; --art-rim-b:#ff5a00; --art-cup-a:#fff0d9; --art-cup-b:#c23a00; --art-face:#8a6648;
+  --art-sky-a:#7a3a12; --art-sky-b:#b8581c; --art-win-a:#ffc65c; --art-win-b:#ff7a18;
+  --art-f1:#0e0a07; --art-f2:#120c08; --art-f3:#17100b; --art-f4:#060403; --art-cup:#1c140e; --art-bldg:#0a0705; --art-band:#2a1a10;
+}
+:root[data-appearance="ember"] ::selection{background:rgba(255,90,0,.45);color:#fff}
+:root[data-appearance="ember"] :focus-visible{outline-color:#ffd58a}
+
+/* ---- page: obsidian with a slowly drifting ember glow behind everything (transform only) ---- */
+:root[data-appearance="ember"] body{background:radial-gradient(1200px 700px at 82% -12%,rgba(255,90,0,.12),transparent 60%),radial-gradient(900px 600px at -10% 112%,rgba(255,159,40,.07),transparent 60%),var(--bg)}
+:root[data-appearance="ember"] body::before{content:"";position:fixed;inset:-8% -6%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 36% at 30% 30%,rgba(255,90,0,.11),transparent 70%),radial-gradient(38% 34% at 76% 70%,rgba(255,159,40,.09),transparent 70%);
+  animation:ember-drift 12s ease-in-out infinite alternate;will-change:transform}
+@keyframes ember-drift{from{transform:translate3d(-2.5%,-2%,0)}to{transform:translate3d(2.5%,2%,0)}}
+@keyframes ember-shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes ember-edge{0%,100%{background-position:0 0,0 0,0% 0}50%{background-position:0 0,0 0,100% 0}}
+@keyframes ember-float{0%,100%{opacity:.12;transform:translateY(4px) scale(.8)}50%{opacity:.7;transform:translateY(-10px) scale(1.2)}}
+@keyframes ember-rise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-240px,0)}}
+@keyframes ember-pulse{0%,100%{box-shadow:0 0 10px rgba(255,90,0,.35)}50%{box-shadow:0 0 20px rgba(255,120,30,.6)}}
+
+/* ---- sidebar and brand ---- */
+:root[data-appearance="ember"] .sidebar{background:linear-gradient(180deg,#0b0908,#060505);border-right-color:rgba(255,110,20,.2);box-shadow:inset -1px 0 0 rgba(255,150,60,.05)}
+:root[data-appearance="ember"] .brand-mark{background:linear-gradient(135deg,#E24A00,#FFB02E);color:#190800;box-shadow:0 0 18px rgba(255,90,0,.45)}
+:root[data-appearance="ember"] .brand-name b{background:linear-gradient(90deg,#FF7A18,#FFC65C);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-appearance="ember"] .nav-item{color:#e6d2ba;transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease,color .2s ease}
+:root[data-appearance="ember"] .nav-item:hover:not(.active){background:rgba(255,150,60,.07)}
+/* only the ACTIVE item carries light: a warm gradient and a border that a soft highlight travels along (10 s) */
+:root[data-appearance="ember"] .nav-item.active{color:#fff;border-color:transparent;
+  background:linear-gradient(90deg,rgba(255,90,0,.30),rgba(255,90,0,.04) 78%) padding-box,linear-gradient(#0b0908,#0b0908) padding-box,var(--edge-grad) border-box;
+  background-size:100% 100%,100% 100%,300% 100%;animation:ember-edge 10s ease-in-out infinite;box-shadow:inset 0 0 18px rgba(255,90,0,.16),0 0 14px -5px rgba(255,90,0,.5)}
+:root[data-appearance="ember"] .engine-state[data-up=true] i{background:var(--green)}
+
+/* ---- buttons ---- */
+:root[data-appearance="ember"] .btn{background:rgba(255,255,255,.03);border-color:rgba(255,110,20,.38);transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease}
+:root[data-appearance="ember"] .btn:hover:not(:disabled){background:rgba(255,110,20,.10);border-color:rgba(255,150,60,.7)}
+:root[data-appearance="ember"] .btn.primary,:root[data-appearance="ember"] .start-battle,:root[data-appearance="ember"] .invite-btn{background:var(--btn-grad);background-size:220% 100%;border-color:rgba(255,205,130,.5);color:var(--btn-ink);font-weight:700;
+  box-shadow:0 0 18px -4px rgba(255,90,0,.6),inset 0 1px 0 rgba(255,255,255,.28);animation:ember-shift 9s ease-in-out infinite}
+:root[data-appearance="ember"] .btn.primary:hover:not(:disabled),:root[data-appearance="ember"] .start-battle:hover:not(:disabled),:root[data-appearance="ember"] .invite-btn:hover:not(:disabled){filter:brightness(1.07);box-shadow:0 0 26px -2px rgba(255,110,20,.75),inset 0 1px 0 rgba(255,255,255,.3)}
+/* disabled stays plainly disabled: flat, dim, no light, no movement */
+:root[data-appearance="ember"] .btn.primary:disabled,:root[data-appearance="ember"] .start-battle:disabled,:root[data-appearance="ember"] .invite-btn:disabled{animation:none;background:#251a12;border-color:rgba(255,110,20,.16);color:#8c7966;box-shadow:none;opacity:1;filter:none;transform:none}
+:root[data-appearance="ember"] .btn:disabled:not(.primary){opacity:.45}
+:root[data-appearance="ember"] .btn.danger{border-color:#ff557788;color:#ff9aae}
+:root[data-appearance="ember"] .icon-btn{border-color:rgba(255,110,20,.34);background:rgba(255,255,255,.03);transition:background-color .25s ease,border-color .25s ease}
+:root[data-appearance="ember"] .icon-btn:hover:not(:disabled){background:rgba(255,110,20,.14)}
+:root[data-appearance="ember"] .icon-btn.big{border-color:var(--amber);box-shadow:0 0 14px rgba(255,159,40,.28)}
+:root[data-appearance="ember"] .seg{border-color:rgba(255,110,20,.34)}
+:root[data-appearance="ember"] .seg button,:root[data-appearance="ember"] .chips button{transition:background-color .25s ease,color .2s ease}
+:root[data-appearance="ember"] .seg button.on{background:var(--btn-grad);color:var(--btn-ink);font-weight:700}
+:root[data-appearance="ember"] .chips{border-color:rgba(255,110,20,.34)}
+:root[data-appearance="ember"] .chips button.on{background:var(--btn-grad);color:var(--btn-ink);font-weight:700}
+:root[data-appearance="ember"] .toggle input,:root[data-appearance="ember"] .check input,:root[data-appearance="ember"] .slider input{accent-color:#FF7A18}
+:root[data-appearance="ember"] select,:root[data-appearance="ember"] input[type=number],:root[data-appearance="ember"] .text-in,:root[data-appearance="ember"] .manual-copy textarea{background:#130E0A;border-color:rgba(255,110,20,.3);color:var(--text)}
+:root[data-appearance="ember"] .linklike:hover{color:var(--gold)}
+:root[data-appearance="ember"] kbd{background:rgba(255,150,60,.08)}
+
+/* ---- cards and surfaces: charcoal with a faint warm top light; orange only for selection and key numbers ---- */
+:root[data-appearance="ember"] .card,:root[data-appearance="ember"] .plot-card,:root[data-appearance="ember"] .stat,:root[data-appearance="ember"] .mini,:root[data-appearance="ember"] .grade-list,:root[data-appearance="ember"] .metric,:root[data-appearance="ember"] .lib-card,:root[data-appearance="ember"] .recent,:root[data-appearance="ember"] .subnav,:root[data-appearance="ember"] .pcard,:root[data-appearance="ember"] .score-box{
+  background:linear-gradient(180deg,rgba(255,110,20,.045),transparent 42%),var(--panel);box-shadow:inset 0 1px 0 rgba(255,170,90,.07)}
+:root[data-appearance="ember"] .metric{box-shadow:inset 0 0 20px rgba(255,90,0,.07),inset 0 1px 0 rgba(255,170,90,.07)}
+:root[data-appearance="ember"] .metric-icon{color:var(--amber)}
+:root[data-appearance="ember"] .intensity-chip,:root[data-appearance="ember"] .opp-panel,:root[data-appearance="ember"] .stage-banner,:root[data-appearance="ember"] .qr-panel,:root[data-appearance="ember"] .manual-copy{background:#120D0A}
+:root[data-appearance="ember"] .subnav button{color:#dcc8b0;transition:background-color .25s ease,color .2s ease}
+:root[data-appearance="ember"] .subnav button.active,:root[data-appearance="ember"] .subnav button:hover{background:rgba(255,90,0,.18);color:#fff}
+:root[data-appearance="ember"] .plot-area,:root[data-appearance="ember"] .intensity-bar{background:#050403}
+:root[data-appearance="ember"] .badge.warn{color:var(--gold);border-color:#FFC65C88;background:#FFC65C14}
+:root[data-appearance="ember"] .banner.note,:root[data-appearance="ember"] .notice{color:#ffe3b0}
+:root[data-appearance="ember"] .overlay{background:rgba(8,6,5,.94)}
+:root[data-appearance="ember"] .spinner{border-color:rgba(255,255,255,.08);border-top-color:var(--ember-2);border-right-color:var(--gold)}
+:root[data-appearance="ember"] .verdict{background:rgba(255,160,70,.06)}
+:root[data-appearance="ember"] .method ul{color:#dcc8b0}
+
+/* the few featured surfaces get a border that a soft highlight travels along (10 s, ease-in-out) */
+:root[data-appearance="ember"] .hero,:root[data-appearance="ember"] .room-code-card,:root[data-appearance="ember"] .identity-card,:root[data-appearance="ember"] .workflow,:root[data-appearance="ember"] .stage-card:not(.compact),:root[data-appearance="ember"] .theme-card.on,:root[data-appearance="ember"] .appearance-card.on{
+  border-color:transparent;background:linear-gradient(var(--panel-solid),var(--panel-solid)) padding-box,var(--edge-grad) border-box;background-size:100% 100%,300% 100%;
+  animation:ember-edge 10s ease-in-out infinite}
+:root[data-appearance="ember"] .workflow{background:linear-gradient(rgba(16,12,9,.92),rgba(16,12,9,.92)) padding-box,var(--edge-grad) border-box;background-size:100% 100%,300% 100%;box-shadow:0 0 28px rgba(255,90,0,.18)}
+:root[data-appearance="ember"] .wf-arrow{color:var(--amber)}
+:root[data-appearance="ember"] .workflow button.done svg:first-child{color:var(--amber)}
+:root[data-appearance="ember"] .theme-card,:root[data-appearance="ember"] .appearance-card{background:rgba(255,255,255,.03);transition:border-color .25s ease,box-shadow .25s ease,background-color .25s ease}
+:root[data-appearance="ember"] .theme-card.on,:root[data-appearance="ember"] .appearance-card.on{box-shadow:0 0 18px -6px rgba(255,90,0,.7)}
+:root[data-appearance="ember"] .appearance-card.on{background:linear-gradient(var(--panel-solid),var(--panel-solid)) padding-box,var(--edge-grad) border-box;background-size:100% 100%,300% 100%}
+
+/* ---- Home: the molten hero (the one bold moment) ---- */
+:root[data-appearance="ember"] .hero{background:linear-gradient(180deg,#050403,#150a05 55%,#3a1204) padding-box,var(--edge-grad) border-box;background-size:100% 100%,300% 100%}
+:root[data-appearance="ember"] .hero-sun{background:radial-gradient(circle at 50% 38%,#ffd98a 0,#ffb347 22%,#ff7a18 52%,#c23a00 78%,#4a1100 100%);filter:drop-shadow(0 0 46px rgba(255,90,0,.7));-webkit-mask:none;mask:none;opacity:.95}
+:root[data-appearance="ember"] .hero-grid{background-color:#0a0604;border-top:2px solid rgba(255,122,24,.55);box-shadow:0 -6px 24px rgba(255,90,0,.35);
+  background-image:linear-gradient(rgba(255,122,24,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(255,122,24,.2) 1px,transparent 1px);background-size:100% 14px,60px 100%}
+:root[data-appearance="ember"] .eq i{background:linear-gradient(180deg,#ffc65c,#ff5a00);box-shadow:0 0 10px rgba(255,90,0,.5)}
+:root[data-appearance="ember"] .listener{filter:drop-shadow(0 0 22px rgba(255,90,0,.5))}
+:root[data-appearance="ember"] .hero-title{text-shadow:0 0 28px rgba(255,90,0,.6)}
+:root[data-appearance="ember"] .hero-title span{background:linear-gradient(90deg,#FFE2A8,#FFA23A 50%,#FF5A00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(255,90,0,.5))}
+:root[data-appearance="ember"] .hero-copy p{color:#f3e2c8;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9)}
+/* a few embers rising through the hero: one pseudo-element moved with transform, a seamless 240 px tile, 3 sizes of spark */
+:root[data-appearance="ember"] .hero::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 240px);pointer-events:none;opacity:.8;
+  background-image:radial-gradient(circle at 18% 30%,rgba(255,190,90,.95) 0 1.4px,transparent 2.6px),radial-gradient(circle at 63% 62%,rgba(255,120,30,.9) 0 1.2px,transparent 2.4px),radial-gradient(circle at 86% 18%,rgba(255,210,130,.8) 0 1px,transparent 2px),radial-gradient(circle at 40% 88%,rgba(255,150,50,.8) 0 1.3px,transparent 2.4px);
+  background-size:240px 240px;animation:ember-rise 22s linear infinite}
+:root[data-appearance="ember"] .drop{border-color:rgba(255,122,24,.55);background:rgba(28,20,14,.55)}
+:root[data-appearance="ember"] .drop.over{background:rgba(255,90,0,.14);border-color:var(--amber);box-shadow:0 0 30px rgba(255,90,0,.35)}
+:root[data-appearance="ember"] .drop svg{color:var(--ember-2)}
+:root[data-appearance="ember"] .recent li:hover{background:rgba(255,150,60,.07)}
+:root[data-appearance="ember"] .art-tile{filter:sepia(.9) saturate(1.7) hue-rotate(-18deg)}
+
+/* ---- Analyse / charts ---- */
+:root[data-appearance="ember"] svg .bar{fill:#FFC65C;opacity:.85}
+:root[data-appearance="ember"] svg .curve{stroke:#ff5a1f;stroke-width:2.2}
+:root[data-appearance="ember"] .lib-stats{color:var(--gold)}
+
+/* ---- Play ---- */
+:root[data-appearance="ember"] .bpm-chip{border-color:var(--amber);box-shadow:0 0 14px rgba(255,159,40,.22)}
+:root[data-appearance="ember"] .stage{border-color:rgba(255,110,20,.32);background:#050302}
+:root[data-appearance="ember"] .stage-card{background:linear-gradient(var(--panel-solid),var(--panel-solid)) padding-box,var(--edge-grad) border-box;background-size:100% 100%,300% 100%;box-shadow:0 0 40px #000a}
+:root[data-appearance="ember"] .stage-card.compact{background:rgba(14,10,7,.95)}
+:root[data-appearance="ember"] .countdown{text-shadow:0 0 40px var(--ember)}
+:root[data-appearance="ember"] .progress-fill{background:linear-gradient(90deg,#E24A00,#FF9F28,#FFC65C);box-shadow:0 0 10px rgba(255,120,30,.6)}
+:root[data-appearance="ember"] .combo-ring .fill{filter:drop-shadow(0 0 7px var(--combo-glow,rgba(255,90,0,.8)))}
+:root[data-appearance="ember"] .tasks-modal{background:#120d0af5;border-color:rgba(255,130,35,.45)}
+:root[data-appearance="ember"] .rail-level-pill{background:color-mix(in srgb,var(--lvl-col,#ff9f28) 12%,#140d09)}
+:root[data-appearance="ember"] .prog-toast{background:linear-gradient(135deg,color-mix(in srgb,var(--lvl-col,#ff9f28) 18%,#1b110b),#110b08)}
+:root[data-appearance="ember"] .tm-hero{background:linear-gradient(135deg,color-mix(in srgb,var(--lvl-col,#ff9f28) 12%,#1b120c),#120d09)}
+:root[data-appearance="ember"] .reaction-pill{border-color:rgba(255,159,40,.55)}
+:root[data-appearance="ember"] .score-ring svg{filter:drop-shadow(0 0 12px rgba(255,159,40,.45))}
+
+/* ---- Online Battle, identity, lobby ---- */
+:root[data-appearance="ember"] .identity-screen{background:radial-gradient(900px 600px at 50% 20%,rgba(255,90,0,.20),transparent),radial-gradient(700px 500px at 90% 100%,rgba(255,159,40,.10),transparent),#080808}
+:root[data-appearance="ember"] .identity-card{background:linear-gradient(#1a130d,#0d0907) padding-box,var(--edge-grad) border-box;background-size:100% 100%,300% 100%;box-shadow:0 0 60px rgba(255,90,0,.14)}
+:root[data-appearance="ember"] .identity-card h1 b{text-shadow:0 0 18px rgba(255,176,60,.4)}
+:root[data-appearance="ember"] .identity-stars i,:root[data-appearance="ember"] .lobby-stars i{background:#ffb066;box-shadow:0 0 8px #ff7a18;animation-name:ember-float}
+:root[data-appearance="ember"] .room-code-card{background:linear-gradient(#1a130d,#0e0a07) padding-box,var(--edge-grad) border-box;background-size:100% 100%,300% 100%;box-shadow:0 0 40px rgba(255,90,0,.10)}
+:root[data-appearance="ember"] .room-code{text-shadow:0 0 22px rgba(255,122,24,.6)}
+:root[data-appearance="ember"] .rc-ch{border-color:rgba(255,122,24,.4);text-shadow:0 0 18px rgba(255,122,24,.6)}
+:root[data-appearance="ember"] .rc-ch.digit{color:var(--ash);border-color:rgba(127,211,224,.55);text-shadow:0 0 14px rgba(127,211,224,.4)}   /* digits keep a clearly different hue, so 5/S, 8/B, 2/Z and 6/G stay apart */
+:root[data-appearance="ember"] .avatar{background:linear-gradient(135deg,#E24A00,#FFB02E);color:var(--btn-ink);box-shadow:0 0 22px rgba(255,90,0,.45)}
+:root[data-appearance="ember"] .avatar.ghost{background:none;color:var(--muted);box-shadow:none}
+:root[data-appearance="ember"] .pcard.slot-host{border-color:rgba(255,179,71,.3)} :root[data-appearance="ember"] .pcard.slot-guest{border-color:rgba(95,195,214,.3)}
+:root[data-appearance="ember"] .pcard.slot-host .avatar{background:linear-gradient(135deg,#ff9f28,#E24A00)} :root[data-appearance="ember"] .pcard.slot-guest .avatar{background:linear-gradient(135deg,#7fd3e0,#2a7f93)}
+:root[data-appearance="ember"] .pcard.is-ready{border-color:#7cff9bcc}
+:root[data-appearance="ember"] .you-tag{border-color:rgba(255,198,92,.5)}
+:root[data-appearance="ember"] .vs{text-shadow:0 0 14px rgba(255,122,24,.55)}
+:root[data-appearance="ember"] .start-battle{font-family:var(--display);letter-spacing:.14em}
+:root[data-appearance="ember"] .invite-btn{font-family:var(--display)}
+:root[data-appearance="ember"] .opp-bar i{background:linear-gradient(90deg,#FFC65C,#FF5A00)}
+:root[data-appearance="ember"] .card.invited{border-color:rgba(255,159,40,.7);box-shadow:0 0 0 1px rgba(255,159,40,.35),0 0 26px rgba(255,90,0,.22)}
+:root[data-appearance="ember"] .guide-card{background:linear-gradient(135deg,color-mix(in srgb,var(--gc,#FF9F28) 13%,#17110D),#0f0b08)}
+:root[data-appearance="ember"] .guide-card.tone-info{--gc:#ffb066}
+:root[data-appearance="ember"] .guide-text p{color:#ead8c2}
+:root[data-appearance="ember"] .conn-panel{background:#120d0aee}
+:root[data-appearance="ember"] .invite-link code{color:#ead8c2}
+:root[data-appearance="ember"] .takeaway{border-left-color:var(--ember-2);background:linear-gradient(135deg,rgba(255,110,20,.10),rgba(15,11,8,.7))}
+:root[data-appearance="ember"] .tk-icon{background:rgba(255,122,24,.12);border-color:rgba(255,122,24,.35)}
+:root[data-appearance="ember"] .tk-detail{color:#e6d3bd} :root[data-appearance="ember"] .tk-focus{color:#ffd9b0;border-top-color:rgba(255,122,24,.3)}
+:root[data-appearance="ember"] .tk-focus b{color:var(--ember-2)}
+
+/* ---- results ---- */
+:root[data-appearance="ember"] .result-hero{background:linear-gradient(180deg,#1a130d,#0b0806)}
+:root[data-appearance="ember"] .hero-glow{background:radial-gradient(closest-side,var(--hc,rgba(255,90,0,.35)),transparent)}
+:root[data-appearance="ember"] .result-table td.lead{text-shadow:0 0 10px rgba(255,159,40,.5)}
+:root[data-appearance="ember"] .result-table td:not(.lead){color:#d6c3ad}
+:root[data-appearance="ember"] .f-bar i.w{background:linear-gradient(90deg,#FFC65C,#7cff9b)}
+:root[data-appearance="ember"] .f-bar i.l{background:linear-gradient(90deg,#FF7A18,#ff5577)}
+:root[data-appearance="ember"] .why h3,:root[data-appearance="ember"] .charts h3{color:var(--ember-2)}
+
+/* ---- notifications and sound controls ---- */
+:root[data-appearance="ember"] .nbanner{background:color-mix(in srgb,var(--nb,#ffb066) 12%,#120d0a);color:#fff0d9;border-color:color-mix(in srgb,var(--nb,#ffb066) 55%,transparent)}
+:root[data-appearance="ember"] .nbanner.info{--nb:#ffb066}
+:root[data-appearance="ember"] .enable-music{background:var(--btn-grad);background-size:220% 100%;border-color:rgba(255,205,130,.5);color:var(--btn-ink);font-weight:700;animation:ember-shift 9s ease-in-out infinite,ember-pulse 3.2s ease-in-out infinite}
+
+/* ---- while a gameplay road is on screen (Play, Online Battle match) the decorative page animation is paused: the frame budget belongs to the game.
+        The lights stay lit, they just stop moving. ---- */
+:root[data-appearance="ember"][data-live] body::before,:root[data-appearance="ember"][data-live] .nav-item.active,:root[data-appearance="ember"][data-live] .btn.primary,
+:root[data-appearance="ember"][data-live] .start-battle,:root[data-appearance="ember"][data-live] .stage-card,:root[data-appearance="ember"][data-live] .enable-music,
+:root[data-appearance="ember"][data-live] .identity-stars i,:root[data-appearance="ember"][data-live] .lobby-stars i{animation:none;will-change:auto}
+
+/* ---- phones: the sidebar becomes a top bar; keep it calm ---- */
+@media (max-width:780px){
+  :root[data-appearance="ember"] .sidebar{box-shadow:inset 0 -1px 0 rgba(255,150,60,.08)}
+  :root[data-appearance="ember"] .hero::after{opacity:.55}
+}
+
+/* ---- reduced motion: nothing moves ---- */
+@media (prefers-reduced-motion:reduce){
+  :root[data-appearance="ember"] body::before,:root[data-appearance="ember"] .btn.primary,:root[data-appearance="ember"] .start-battle,:root[data-appearance="ember"] .invite-btn,:root[data-appearance="ember"] .nav-item.active,:root[data-appearance="ember"] .hero,:root[data-appearance="ember"] .hero::after,:root[data-appearance="ember"] .room-code-card,:root[data-appearance="ember"] .identity-card,:root[data-appearance="ember"] .workflow,
+  :root[data-appearance="ember"] .stage-card,:root[data-appearance="ember"] .theme-card.on,:root[data-appearance="ember"] .appearance-card.on,:root[data-appearance="ember"] .enable-music,:root[data-appearance="ember"] .identity-stars i,:root[data-appearance="ember"] .lobby-stars i{animation:none !important;will-change:auto}
+  :root[data-appearance="ember"] .hero::after{display:none}
+  :root[data-appearance="ember"] .result-hero{animation:none}
+}

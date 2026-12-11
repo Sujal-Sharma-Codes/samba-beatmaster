@@ -1,0 +1,16 @@
+# Samba Beatmaster desktop app: everything the app needs at run time, nothing else (no test-only packages).
+# Pinned to the versions the app was tested with (every one has a Windows / Python 3.12 wheel), so the bundled copy behaves like the tested one.
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.32
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+librosa==1.0.1
+numba==0.68.1
+llvmlite==0.50.0
+soundfile==0.14.0
+scikit-learn==1.9.1
+imageio-ffmpeg==0.6.0
+python-socketio==5.18.1
+websockets==17.4
